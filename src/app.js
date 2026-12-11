@@ -6,6 +6,7 @@ import categoryRoutes from "./routes/category.routes.js";
 import reportRoutes from "./routes/report.routes.js";
 import transactionRoutes from "./routes/transaction.routes.js";
 import { authenticate } from "./middlewares/auth.middleware.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -44,5 +45,7 @@ app.get("/api/test-auth", authenticate, (req, res) => {
         user: req.user,
     });
 });
+
+app.use(errorHandler);
 
 export default app;

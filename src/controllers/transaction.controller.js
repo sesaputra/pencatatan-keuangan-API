@@ -7,7 +7,7 @@ import {
 } from "../services/transaction.service.js";
 
 // Mengambil daftar transaksi
-export const getTransactions = async (req, res) => {
+export const getTransactions = async (req, res, next) => {
     try {
         const result = await getTransactionsService(
             req.user.id,
@@ -19,18 +19,12 @@ export const getTransactions = async (req, res) => {
             ...result,
         });
     } catch (error) {
-        console.error("Get transactions error:", error);
-
-        return res.status(error.statusCode || 500).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal mengambil transaksi",
-        });
+        next(error);
     }
 };
 
 // Membuat transaksi
-export const createTransaction = async (req, res) => {
+export const createTransaction = async (req, res, next) => {
     try {
         const transaction = await createTransactionService(
             req.user.id,
@@ -42,18 +36,12 @@ export const createTransaction = async (req, res) => {
             data: transaction,
         });
     } catch (error) {
-        console.error("Create transaction error:", error);
-
-        return res.status(error.statusCode || 400).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal membuat transaksi",
-        });
+        next(error);
     }
 };
 
 // Mengubah transaksi
-export const updateTransaction = async (req, res) => {
+export const updateTransaction = async (req, res, next) => {
     try {
         const transaction = await updateTransactionService(
             req.user.id,
@@ -66,18 +54,12 @@ export const updateTransaction = async (req, res) => {
             data: transaction,
         });
     } catch (error) {
-        console.error("Update transaction error:", error);
-
-        return res.status(error.statusCode || 400).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal memperbarui transaksi",
-        });
+        next(error);
     }
 };
 
 // Menghapus transaksi
-export const deleteTransaction = async (req, res) => {
+export const deleteTransaction = async (req, res, next) => {
     try {
         const result = await deleteTransactionService(
             req.user.id,
@@ -86,12 +68,6 @@ export const deleteTransaction = async (req, res) => {
 
         return res.status(200).json(result);
     } catch (error) {
-        console.error("Delete transaction error:", error);
-
-        return res.status(error.statusCode || 500).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal menghapus transaksi",
-        });
+        next(error);
     }
 };

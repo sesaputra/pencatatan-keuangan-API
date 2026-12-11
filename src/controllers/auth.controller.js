@@ -2,7 +2,7 @@
 import { registerUser, loginUser } from "../services/auth.service.js";
 
 // Register Controller
-export const register = async (req, res) => {
+export const register = async (req, res, next) => {
     try {
         const user = await registerUser(req.body);
 
@@ -11,16 +11,12 @@ export const register = async (req, res) => {
             data: user,
         });
     } catch (error) {
-        console.error("Register error:", error);
-
-        return res.status(error.statusCode || 400).json({
-            message: error.message || "Registrasi gagal",
-        });
+        next(error);
     }
 };
 
 // Login Controller
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
     try {
         const result = await loginUser(req.body);
 
@@ -29,10 +25,6 @@ export const login = async (req, res) => {
             data: result,
         });
     } catch (error) {
-        console.error("Login error:", error);
-
-        return res.status(error.statusCode || 400).json({
-            message: error.message || "Login gagal",
-        });
+        next(error);
     }
 };

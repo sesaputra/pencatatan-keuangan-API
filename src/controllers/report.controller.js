@@ -1,8 +1,7 @@
 
-import { ZodError } from "zod";
 import { getFinancialReport } from "../services/report.service.js";
 
-export const getReport = async (req, res) => {
+export const getReport = async (req, res, next) => {
     try {
         const report = await getFinancialReport(
             req.user.id,
@@ -14,21 +13,6 @@ export const getReport = async (req, res) => {
             data: report,
         });
     } catch (error) {
-        console.error("Get report error:", error);
-
-        // Menangani kesalahan validasi Zod
-        if (error instanceof ZodError) {
-            return res.status(400).json({
-                message: "Validasi parameter laporan gagal",
-                errors: error.issues.map((issue) => ({
-                    field: issue.path.join("."),
-                    message: issue.message,
-                })),
-            });
-        }
-
-        return res.status(error.statusCode || 500).json({
-            message: error.message || "Gagal mengambil laporan keuangan",
-        });
+        next(error);
     }
 };

@@ -7,7 +7,7 @@ import {
 } from "../services/category.service.js";
 
 // Mengambil semua kategori
-export const getCategories = async (req, res) => {
+export const getCategories = async (req, res, next) => {
     try {
         const categories = await getCategoriesService(req.user.id);
 
@@ -16,18 +16,12 @@ export const getCategories = async (req, res) => {
             data: categories,
         });
     } catch (error) {
-        console.error("Get categories error:", error);
-
-        return res.status(error.statusCode || 500).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal mengambil kategori",
-        });
+        next(error);
     }
 };
 
 // Membuat kategori
-export const createCategory = async (req, res) => {
+export const createCategory = async (req, res, next) => {
     try {
         const category = await createCategoryService(
             req.user.id,
@@ -39,25 +33,19 @@ export const createCategory = async (req, res) => {
             data: category,
         });
     } catch (error) {
-        console.error("Create category error:", error);
-
-        return res.status(error.statusCode || 400).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal membuat kategori",
-        });
+        next(error);
     }
 };
 
 // Mengubah kategori
-export const updateCategory = async (req, res) => {
+export const updateCategory = async (req, res, next) => {
     try {
         const categoryId = Number(req.params.id);
 
         if (!Number.isInteger(categoryId) || categoryId <= 0) {
-            return res.status(400).json({
-                message: "ID kategori tidak valid",
-            });
+            const error = new Error("ID kategori tidak valid");
+            error.statusCode = 400;
+            throw error;
         }
 
         const category = await updateCategoryService(
@@ -71,25 +59,19 @@ export const updateCategory = async (req, res) => {
             data: category,
         });
     } catch (error) {
-        console.error("Update category error:", error);
-
-        return res.status(error.statusCode || 400).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal memperbarui kategori",
-        });
+        next(error);
     }
 };
 
 // Menghapus kategori
-export const deleteCategory = async (req, res) => {
+export const deleteCategory = async (req, res, next) => {
     try {
         const categoryId = Number(req.params.id);
 
         if (!Number.isInteger(categoryId) || categoryId <= 0) {
-            return res.status(400).json({
-                message: "ID kategori tidak valid",
-            });
+            const error = new Error("ID kategori tidak valid");
+            error.statusCode = 400;
+            throw error;
         }
 
         const result = await deleteCategoryService(
@@ -99,12 +81,6 @@ export const deleteCategory = async (req, res) => {
 
         return res.status(200).json(result);
     } catch (error) {
-        console.error("Delete category error:", error);
-
-        return res.status(error.statusCode || 500).json({
-            message: error.statusCode
-                ? error.message
-                : "Gagal menghapus kategori",
-        });
+        next(error);
     }
 };
